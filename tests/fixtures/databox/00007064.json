@@ -205,7 +205,7 @@
     },
     {
         "Ico": "00007064",
-        "NazevOsoby": "Komunikace mezi EKIS MV a ISoSS (Ministerstvo vnitra)",
+        "NazevOsoby": "Komunikace mezi EKIS MV a DS partnerů (Ministerstvo vnitra)",
         "ISDS": "t88358j",
         "PDZ": "false",
         "TypSubjektu": "OVM_REQ",

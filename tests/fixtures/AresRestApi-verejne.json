@@ -1,9 +1,9 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "ARES: REST API - veřejné",
+        "title": "ARES: REST API - veřejné - verze 1.4.0",
         "description": "REST rozhraní systému ARES",
-        "version": "1.3.0"
+        "version": "1.4"
     },
     "paths": {
         "/ekonomicke-subjekty/vyhledat": {
@@ -2509,8 +2509,7 @@
                 "type": "object",
                 "properties": {
                     "kod": {
-                        "$ref": "#/components/schemas/KodChybyEnum",
-                        "description": "Číselníkový kód chyby"
+                        "$ref": "#/components/schemas/KodChybyEnum"
                     },
                     "popis": {
                         "type": "string",
@@ -2519,17 +2518,6 @@
                     "subKod": {
                         "type": "string",
                         "description": "Subkod chyby"
-                    }
-                }
-            },
-            "Chyby": {
-                "type": "object",
-                "properties": {
-                    "chyby": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/Chyba"
-                        }
                     }
                 }
             },
@@ -3318,6 +3306,10 @@
                                     "description": "Seznam podílníků - pravnické nebo fyzické osoby"
                                 }
                             },
+                            "clenstvi": {
+                                "$ref": "#/components/schemas/AngazmaClenstviVr",
+                                "description": "Text k uvolněnému podílu"
+                            },
                             "podil": {
                                 "type": "array",
                                 "items": {
@@ -3632,10 +3624,6 @@
                                 "maxLength": 100,
                                 "type": "string",
                                 "description": "Příjmení"
-                            },
-                            "statniObcanstvi": {
-                                "type": "string",
-                                "description": "Státní občanství osoby - kod (ciselnikKod: Stat)"
                             },
                             "titulPredJmenem": {
                                 "maxLength": 32,
