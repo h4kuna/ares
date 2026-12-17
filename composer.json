@@ -52,7 +52,7 @@
     "cbf": "vendor/bin/phpcbf",
     "coverage": "vendor/bin/tester --coverage coverage.html --coverage-src src/ --colors 1 -s -C tests/src",
     "cs": "vendor/bin/phpcs",
-    "qa": ["@tests", "@cs", "@stan"],
+    "qa": ["@composer audit", "@tests", "@cs", "@stan"],
     "stan": "vendor/bin/phpstan analyse",
     "tests": "vendor/bin/tester --colors 1 -s -C tests/src"
   },
