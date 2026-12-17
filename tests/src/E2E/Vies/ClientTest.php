@@ -81,7 +81,6 @@ final class ClientTest extends TestCase
 		} catch (ServerResponseException $e) {
 			Assert::true(in_array($e->getMessage(), ['MS_UNAVAILABLE', 'MS_MAX_CONCURRENT_REQ'], true));
 			Environment::skip('VIES service is unavailable');
-			return;
 		}
 		Assert::same($expected, $response->valid);
 	}
