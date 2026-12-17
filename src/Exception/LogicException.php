@@ -13,7 +13,7 @@ final class LogicException extends CoreLogicException
 		?Throwable $previous = null,
 	)
 	{
-		parent::__construct($message, $previous?->getCode() ?? 0, $previous);
+		parent::__construct($message, (int) $previous?->getCode(), $previous);
 	}
 
 }
