@@ -5,6 +5,7 @@ namespace h4kuna\Ares\Subject;
 use h4kuna\Ares\Ares\Core\Data;
 use h4kuna\Ares\Ares\Core\SubjectType;
 use h4kuna\Ares\Ares\Sources;
+use h4kuna\Ares\Exception\ServerResponseException;
 use h4kuna\Ares\Tool\Strings;
 use stdClass;
 
@@ -42,6 +43,8 @@ final class DataFactory
 
 	/**
 	 * @param AresSubject $json
+	 *
+	 * @throws ServerResponseException
 	 */
 	public function create(stdClass $json): Data
 	{

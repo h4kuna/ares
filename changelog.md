@@ -92,6 +92,7 @@ h4kuna\Ares\Api\Ares\AresUrl::$baseUrl = 'https://example.com/rest';
 - Když ARES nepošle žádnou adresu, jsou její vlastnosti v `Data` `null` a jsou i v `toArray()` a JSON. Dříve zůstaly neinicializované a jejich čtení skončilo chybou.
 - `ServerResponseException::getCode()` vrací zadaný kód i tehdy, když má výjimka předchozí výjimku. Dříve ho přepsal kód předchozí výjimky.
 - Hodnoty vkládané do XML (IČO, DIČ) se escapují.
+- Neplatné datum v odpovědi ARES vyhodí `ServerResponseException`, dříve výjimku přímo z PHP.
 
 ## Přejmenování
 

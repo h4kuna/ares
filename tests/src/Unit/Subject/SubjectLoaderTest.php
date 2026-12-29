@@ -5,6 +5,7 @@ namespace h4kuna\Ares\Tests\Unit\Subject;
 use GuzzleHttp\Psr7\Response;
 use h4kuna\Ares\AresFactory;
 use h4kuna\Ares\Exception\AdisResponseException;
+use h4kuna\Ares\Exception\ServerResponseException;
 use h4kuna\Ares\Tests\TestCase;
 use Psr\Http\Message\RequestInterface;
 use StrictPhp\HttpClients\Clients\Mock\MockClient;
@@ -57,6 +58,13 @@ final class SubjectLoaderTest extends TestCase
 		$e = Assert::exception(static fn () => $ares->loadBasic('1'), AdisResponseException::class);
 		assert($e instanceof AdisResponseException);
 		Assert::same('00000001', $e->data->in);
+	}
+
+	public function testInvalidDateFromAres(): void
+	{
+		$ares = (new AresFactory(new MockClient(new Response(200, [], '{"ico":"00000001","datumVzniku":"foo"}'))))->create();
+
+		Assert::exception(static fn () => $ares->loadBasic('1'), ServerResponseException::class);
 	}
 
 	public function testLoadMulti(): void
