@@ -40,7 +40,7 @@ final class AdisTest extends TestCase
 	 */
 	public function testOneTin(string $tin): void
 	{
-		$adis = (new AresFactory())->create()->adisContentProvider;
+		$adis = (new AresFactory())->create()->apiClient->adis();
 
 		$subject = $adis->statusBusinessSubject($tin);
 		Assert::type(Subject::class, $subject);
@@ -49,7 +49,7 @@ final class AdisTest extends TestCase
 
 	public function testMulti(): void
 	{
-		$adis = (new AresFactory())->create()->adisContentProvider;
+		$adis = (new AresFactory())->create()->apiClient->adis();
 
 		$tins = [
 			'a' => '8702080024',

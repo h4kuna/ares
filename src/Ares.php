@@ -3,45 +3,30 @@
 namespace h4kuna\Ares;
 
 use Generator;
-use h4kuna\Ares\Adis\ContentProvider as AdisContentProvider;
-use h4kuna\Ares\Ares\Client as AresClient;
-use h4kuna\Ares\Ares\Core\ContentProvider as AresCoreContentProvider;
+use h4kuna\Ares\Api\Ares\AresEndpoint;
+use h4kuna\Ares\Api\Vies\CheckVatResponse;
 use h4kuna\Ares\Ares\Core\Data;
-use h4kuna\Ares\DataBox\ContentProvider as DataBoxContentProvider;
 use h4kuna\Ares\Exception\AdisResponseException;
 use h4kuna\Ares\Exception\IdentificationNumberNotFoundException;
 use h4kuna\Ares\Exception\ResultException;
 use h4kuna\Ares\Exception\ServerResponseException;
-use h4kuna\Ares\Vies\ContentProvider as ViesContentProvider;
+use h4kuna\Ares\Subject\SubjectLoader;
 use h4kuna\Ares\Vies\ViesEntity;
 use stdClass;
 
-/**
- * properties become readonly
- */
 class Ares
 {
 
 	public function __construct(
-		public AresCoreContentProvider $aresContentProvider,
-		public DataBoxContentProvider $dataBoxContentProvider,
-		public AdisContentProvider $adisContentProvider,
-		public ViesContentProvider $viesContentProvider,
+		public readonly ApiClient $apiClient,
+		private readonly SubjectLoader $subjectLoader,
 	)
 	{
 	}
 
-	/**
-	 * @deprecated use property
-	 */
-	public function getAdis(): AdisContentProvider
+	public function getAresClient(): AresEndpoint
 	{
-		return $this->adisContentProvider;
-	}
-
-	public function getAresClient(): AresClient
-	{
-		return $this->aresContentProvider->getClient();
+		return $this->apiClient->ares();
 	}
 
 	/**
@@ -55,7 +40,7 @@ class Ares
 	 */
 	public function loadBasicMulti(array $identificationNumbers): Generator
 	{
-		return $this->aresContentProvider->loadByIdentificationNumbers($identificationNumbers);
+		return $this->subjectLoader->loadMulti($identificationNumbers);
 	}
 
 	/**
@@ -65,28 +50,26 @@ class Ares
 	 */
 	public function loadBasic(string $in): Data
 	{
-		return $this->aresContentProvider->load($in);
+		return $this->subjectLoader->load($in);
 	}
 
 	/**
-	 * @return array<stdClass>
+	 * @return list<stdClass>
 	 *
 	 * @throws ResultException
 	 * @throws ServerResponseException
 	 */
 	public function loadDataBox(string $in): array
 	{
-		return $this->dataBoxContentProvider->load($in);
+		return $this->apiClient->dataBox()->load($in);
 	}
 
 	/**
-	 * @return object{countryCode: string, vatNumber: string, requestDate: string, valid: bool, requestIdentifier: string, name: string, address: string, traderName: string, traderStreet: string, traderPostalCode: string, traderCity: string, traderCompanyType: string, traderNameMatch: string, traderStreetMatch: string, traderPostalCodeMatch: string, traderCityMatch: string, traderCompanyTypeMatch: string}
-	 *
 	 * @throws ServerResponseException
 	 */
-	public function checkVatVies(string|ViesEntity $viesEntityOrTin): object
+	public function checkVatVies(string|ViesEntity $viesEntityOrTin): CheckVatResponse
 	{
-		return $this->viesContentProvider->checkVat($viesEntityOrTin);
+		return $this->apiClient->vies()->checkVat($viesEntityOrTin);
 	}
 
 }

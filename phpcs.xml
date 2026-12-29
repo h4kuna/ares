@@ -51,10 +51,10 @@
 	<!-- allow non-camelCase properties in Data.php (API response mapping) -->
 	<rule ref="Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps">
 		<exclude-pattern>src/Ares/Core/Data.php</exclude-pattern>
-		<exclude-pattern>src/Ares/Core/JsonToDataTransformer.php</exclude-pattern>
 		<exclude-pattern>src/Subject/DataFactory.php</exclude-pattern>
 		<exclude-pattern>tests/src/Unit/Ares/Core/DataTest.php</exclude-pattern>
 		<exclude-pattern>tests/src/E2E/Ares/CoreTest.php</exclude-pattern>
+		<exclude-pattern>tests/src/Unit/Subject/SubjectLoaderTest.php</exclude-pattern>
 		<exclude-pattern>tests/src/Unit/Subject/DataFactoryTest.php</exclude-pattern>
 	</rule>
 	<rule ref="Generic.WhiteSpace.ScopeIndent">

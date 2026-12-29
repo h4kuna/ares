@@ -1,14 +1,14 @@
 <?php declare(strict_types = 1);
 
-namespace h4kuna\Ares\Tests\Unit\Adis\Soap;
+namespace h4kuna\Ares\Tests\Unit\Api;
 
-use h4kuna\Ares\Adis\Soap\Envelope;
+use h4kuna\Ares\Api\Adis\Envelope;
 use h4kuna\Ares\Tests\TestCase;
 use Tester\Assert;
 use function libxml_use_internal_errors;
 use function simplexml_load_string;
 
-require_once __DIR__ . '/../../../../bootstrap.php';
+require_once __DIR__ . '/../../../bootstrap.php';
 
 /**
  * @testCase
@@ -22,10 +22,8 @@ final class EnvelopeTest extends TestCase
 	protected function provideEnvelopes(): array
 	{
 		return [
-			[Envelope::seznamNespolehlivyPlatce()],
-			[Envelope::statusNespolehlivyPlatce('CZ12345678')],
-			[Envelope::statusNespolehlivyPlatceRozsireny('CZ12345678', 'CZ87654321')],
 			[Envelope::statusNespolehlivySubjektRozsireny('CZ12345678', 'CZ87654321')],
+			[Envelope::statusNespolehlivySubjektRozsireny('CZ1</roz:dic>&')],
 		];
 	}
 

@@ -4,35 +4,20 @@ namespace h4kuna\Ares;
 
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Psr7\HttpFactory as GuzzleHttpFactory;
-use h4kuna\Ares\Adis\Client as AdisClient;
-use h4kuna\Ares\Adis\ContentProvider as AdisContentProvider;
-use h4kuna\Ares\Adis\StatusBusinessSubjects\StatusBusinessSubjectsTransformer;
-use h4kuna\Ares\Ares\Client as AresClient;
-use h4kuna\Ares\Ares\Core\ContentProvider as AresCoreContentProvider;
-use h4kuna\Ares\Ares\Core\JsonToDataTransformer;
-use h4kuna\Ares\DataBox\Client as DataBoxClient;
-use h4kuna\Ares\DataBox\ContentProvider as DataBoxContentProvider;
 use h4kuna\Ares\Exception\LogicException;
-use h4kuna\Ares\Http\HttpFactory;
-use h4kuna\Ares\Http\TransportProvider;
-use h4kuna\Ares\Vies\Client;
-use h4kuna\Ares\Vies\ContentProvider;
+use h4kuna\Ares\Http\Hydrator\JsonHydrator;
+use h4kuna\Ares\Http\Hydrator\XmlHydrator;
+use h4kuna\Ares\Http\RequestBuilder;
+use h4kuna\Ares\Subject\AddressFactory;
+use h4kuna\Ares\Subject\DataFactory;
+use h4kuna\Ares\Subject\SubjectLoader;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use function class_exists;
 
-/**
- * @phpstan-type multiFactory RequestFactoryInterface&StreamFactoryInterface
- */
 class AresFactory
 {
-
-	/**
-	 * @var multiFactory|null
-	 */
-	private RequestFactoryInterface|StreamFactoryInterface|null $multiFactory = null;
-
 
 	public function __construct(
 		private ?ClientInterface $client = null,
@@ -44,24 +29,24 @@ class AresFactory
 
 	public function create(): Ares
 	{
-		$streamFactory = $this->getStreamFactory();
-		$transportProvider = $this->createTransportProvider($streamFactory);
-		$adisContentProvider = $this->createAdisContentProvider($transportProvider);
-		$aresClient = new AresClient($transportProvider);
+		$apiClient = $this->createApiClient();
 
-		$dataBoxClient = new DataBoxClient($transportProvider);
-		$dataBoxContentProvider = new DataBoxContentProvider($dataBoxClient, $streamFactory);
+		return new Ares($apiClient, new SubjectLoader($apiClient->ares(), $apiClient->adis(), new DataFactory(new AddressFactory())));
+	}
 
-		$aresContentProvider = new AresCoreContentProvider(new JsonToDataTransformer(), $aresClient, $adisContentProvider);
-
-		$viesContentProvider = new ContentProvider(new Client($transportProvider));
-
-		return new Ares($aresContentProvider, $dataBoxContentProvider, $adisContentProvider, $viesContentProvider);
+	public function createApiClient(): ApiClient
+	{
+		return new ApiClient(
+			$this->getClient(),
+			new JsonHydrator(),
+			new XmlHydrator(),
+			new RequestBuilder($this->getRequestFactory(), $this->getStreamFactory()),
+		);
 	}
 
 	public function getRequestFactory(): RequestFactoryInterface
 	{
-		return $this->requestFactory ??= $this->getMultiFactory();
+		return $this->requestFactory ??= self::createGuzzleHttpFactory();
 	}
 
 	public function getClient(): ClientInterface
@@ -69,41 +54,27 @@ class AresFactory
 		if ($this->client !== null) {
 			return $this->client;
 		}
-		self::checkGuzzle();
+
+		self::checkGuzzle(GuzzleClient::class);
 
 		return $this->client = new GuzzleClient();
 	}
 
 	public function getStreamFactory(): StreamFactoryInterface
 	{
-		return $this->streamFactory ??= $this->getMultiFactory();
+		return $this->streamFactory ??= self::createGuzzleHttpFactory();
 	}
 
-	protected function createAdisContentProvider(TransportProvider $transportProvider): AdisContentProvider
+	private static function createGuzzleHttpFactory(): GuzzleHttpFactory
 	{
-		return new AdisContentProvider(new AdisClient($transportProvider), new StatusBusinessSubjectsTransformer());
+		self::checkGuzzle(GuzzleHttpFactory::class);
+
+		return new GuzzleHttpFactory();
 	}
 
-	public function createTransportProvider(StreamFactoryInterface $streamFactory): TransportProvider
+	private static function checkGuzzle(string $class): void
 	{
-		$client = $this->getClient();
-		$requestFactory = $this->getRequestFactory();
-		return new TransportProvider($requestFactory, $client, $streamFactory);
-	}
-
-	/**
-	 * @return multiFactory
-	 */
-	protected function getMultiFactory(): RequestFactoryInterface|StreamFactoryInterface
-	{
-		self::checkGuzzle();
-
-		return $this->multiFactory ??= class_exists(GuzzleHttpFactory::class) ? new GuzzleHttpFactory() : new HttpFactory();
-	}
-
-	private static function checkGuzzle(): void
-	{
-		if (class_exists(GuzzleClient::class) === false) {
+		if (class_exists($class) === false) {
 			throw new LogicException('Guzzle not found, let implement own solution or install guzzle by: composer require guzzlehttp/guzzle');
 		}
 	}
