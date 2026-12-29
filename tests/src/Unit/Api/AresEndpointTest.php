@@ -108,6 +108,44 @@ final class AresEndpointTest extends TestCase
 		);
 	}
 
+	/**
+	 * @return array<string, array{int, string, string}>
+	 */
+	protected function provideServerErrorIsNotMissingSubject(): array
+	{
+		return [
+			'unauthorized' => [401, '{"kod":"NEPRIHLASENY_UZIVATEL","popis":"Nic"}', 'ARES responded with HTTP status 401. NEPRIHLASENY_UZIVATEL: Nic.'],
+			'forbidden' => [403, '{"kod":"NENI_OPRAVNENI","popis":"Nic"}', 'ARES responded with HTTP status 403. NENI_OPRAVNENI: Nic.'],
+			'too many requests' => [429, '{"kod":"OBECNA_CHYBA","popis":"Limit"}', 'ARES responded with HTTP status 429. OBECNA_CHYBA: Limit.'],
+			'server error' => [500, '{"kod":"OBECNA_CHYBA","popis":"Nic"}', 'ARES responded with HTTP status 500. OBECNA_CHYBA: Nic.'],
+			'unavailable' => [503, '<html>', 'ARES responded with HTTP status 503.'],
+			'unknown url' => [404, '{"status":404,"error":"Not Found"}', 'ARES responded with HTTP status 404.'],
+		];
+	}
+
+	/**
+	 * @dataProvider provideServerErrorIsNotMissingSubject
+	 */
+	public function testServerErrorIsNotMissingSubject(
+		int $statusCode,
+		string $body,
+		string $message,
+	): void
+	{
+		$response = new Response($statusCode, [], $body);
+		$ares = (new AresFactory(new MockClient([$response, $response])))->create();
+
+		Assert::exception(static fn () => $ares->loadBasic('27082440'), ServerResponseException::class, $message, $statusCode);
+		Assert::exception(static fn () => $ares->getAresClient()->searchEndpoint(Sources::CORE), ServerResponseException::class, $message, $statusCode);
+	}
+
+	public function testRejectedInputIsMissingSubject(): void
+	{
+		$ares = (new AresFactory(new MockClient(new Response(400, [], '{"kod":"CHYBA_VSTUPU","popis":"Nic"}'))))->create();
+
+		Assert::exception(static fn () => $ares->loadBasic('abc'), IdentificationNumberNotFoundException::class);
+	}
+
 	public function testClientExceptionIsWrapped(): void
 	{
 		$exception = new TransferException('Connection refused');

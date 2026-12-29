@@ -10,6 +10,7 @@ use h4kuna\Ares\Http\HttpApiEndpoint;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use stdClass;
+use function in_array;
 use function sprintf;
 
 /**
@@ -17,6 +18,8 @@ use function sprintf;
  */
 final class AresEndpoint extends HttpApiEndpoint
 {
+
+	private const RESULT_STATUS_CODES = [400, 404];
 
 	/**
 	 * @param Sources::SERVICE_*|Sources::CORE|Sources::DIAL $key
@@ -52,12 +55,31 @@ final class AresEndpoint extends HttpApiEndpoint
 	}
 
 	/**
+	 * Only a rejected input and a missing record are a result, any other error says nothing about the subject.
+	 *
 	 * @throws ResultException
 	 * @throws ServerResponseException
 	 */
 	protected function handleErrors(ResponseInterface $response): never
 	{
-		throw ResultException::withMessage($this->hydrate($response, AresErrorResponse::class)->message());
+		$statusCode = $response->getStatusCode();
+		$message = sprintf('ARES responded with HTTP status %d.', $statusCode);
+
+		try {
+			$error = $this->hydrate($response, AresErrorResponse::class);
+		} catch (ServerResponseException $e) {
+			throw new ServerResponseException($message, $statusCode, $e);
+		}
+
+		if ($error->code === null) {
+			throw ServerResponseException::badResponse($message, $statusCode);
+		}
+
+		if (in_array($statusCode, self::RESULT_STATUS_CODES, true)) {
+			throw ResultException::withMessage($error->message());
+		}
+
+		throw ServerResponseException::badResponse("$message {$error->message()}", $statusCode);
 	}
 
 	/**
