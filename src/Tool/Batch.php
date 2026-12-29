@@ -3,6 +3,7 @@
 namespace h4kuna\Ares\Tool;
 
 use Closure;
+use h4kuna\Ares\Exception\ResultException;
 use function array_chunk;
 use function array_keys;
 use function array_map;
@@ -12,6 +13,8 @@ final class Batch
 {
 
 	/**
+	 * Values rejected by the callback are skipped.
+	 *
 	 * @param Closure(string): string $callback
 	 * @param array<NAME, string|int> $list
 	 * @return array<string, array<(int&NAME)|(NAME&string)>>
@@ -25,7 +28,12 @@ final class Batch
 	{
 		$duplicity = [];
 		foreach ($list as $name => $value) {
-			$newValue = $callback((string) $value);
+			try {
+				$newValue = $callback((string) $value);
+			} catch (ResultException $e) {
+				continue;
+			}
+
 			$duplicity[$newValue][] = $name;
 		}
 

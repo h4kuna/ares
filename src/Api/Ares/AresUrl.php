@@ -4,6 +4,7 @@ namespace h4kuna\Ares\Api\Ares;
 
 use h4kuna\Ares\Ares\Sources;
 use h4kuna\Ares\Exception\LogicException;
+use h4kuna\Ares\Exception\ResultException;
 use h4kuna\Ares\Tool\IdentificationNumber;
 use function array_key_exists;
 use function sprintf;
@@ -52,6 +53,8 @@ final class AresUrl
 	/**
 	 * @param Sources::SERVICE_*|Sources::CORE $source
 	 * @return non-empty-string
+	 *
+	 * @throws ResultException
 	 */
 	public static function forIdentificationNumber(
 		string $source,

@@ -6,6 +6,8 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use h4kuna\Ares\Exception\LogicException;
+use h4kuna\Ares\Exception\ServerResponseException;
+use Throwable;
 use function get_debug_type;
 use function htmlspecialchars;
 use function is_string;
@@ -44,13 +46,20 @@ final class Strings
 
 	/**
 	 * @return ($date is null ? null : DateTimeImmutable)
+	 *
+	 * @throws ServerResponseException
 	 */
 	public static function createDateTime(?string $date): ?DateTimeImmutable
 	{
 		if ($date === null) {
 			return null;
 		}
-		return new DateTimeImmutable($date, new DateTimeZone('Europe/Prague'));
+
+		try {
+			return new DateTimeImmutable($date, new DateTimeZone('Europe/Prague'));
+		} catch (Throwable $e) {
+			throw ServerResponseException::fromException($e);
+		}
 	}
 
 	public static function exportDate(DateTimeInterface $date): string

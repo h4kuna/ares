@@ -4,6 +4,7 @@ namespace h4kuna\Ares\Api\Adis;
 
 use Generator;
 use h4kuna\Ares\Adis\StatusBusinessSubjects\Subject;
+use h4kuna\Ares\Exception\ResultException;
 use h4kuna\Ares\Exception\ServerResponseException;
 use h4kuna\Ares\Http\HttpApiEndpoint;
 use h4kuna\Ares\Tool\Batch;
@@ -25,11 +26,13 @@ final class AdisEndpoint extends HttpApiEndpoint
 	public static string $url = 'https://adisrws.mfcr.cz/adistc/axis2/services/rozhraniCRPDPH.rozhraniCRPDPHSOAP';
 
 	/**
+	 * @throws ResultException
 	 * @throws ServerResponseException
 	 */
 	public function statusBusinessSubject(string $tin): Subject
 	{
-		foreach ($this->statusBusinessSubjects([$tin => $tin]) as $subject) {
+		$number = TaxIdentificationNumber::normalize($tin);
+		foreach ($this->statusBusinessSubjects([$number => $number]) as $subject) {
 			return $subject;
 		}
 
@@ -37,6 +40,8 @@ final class AdisEndpoint extends HttpApiEndpoint
 	}
 
 	/**
+	 * Invalid numbers are skipped.
+	 *
 	 * @param array<string, string> $tin
 	 * @return Generator<string, Subject>
 	 *

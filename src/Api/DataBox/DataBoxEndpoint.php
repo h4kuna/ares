@@ -6,6 +6,7 @@ use h4kuna\Ares\Exception\ResultException;
 use h4kuna\Ares\Exception\ServerResponseException;
 use h4kuna\Ares\Http\HttpApiEndpoint;
 use h4kuna\Ares\Tool\Arrays;
+use h4kuna\Ares\Tool\IdentificationNumber;
 use h4kuna\Ares\Tool\Strings;
 use Psr\Http\Message\ResponseInterface;
 use stdClass;
@@ -30,7 +31,7 @@ final class DataBoxEndpoint extends HttpApiEndpoint
 	 */
 	public function load(string $in): array
 	{
-		$ico = Strings::escapeXml($in);
+		$ico = IdentificationNumber::normalize($in);
 		$response = $this->sendRequest($this->createXmlPostRequest(self::$url, <<<XML
 		<GetInfoRequest xmlns="http://seznam.gov.cz/ovm/ws/v1">
 			<Ico>$ico</Ico>
