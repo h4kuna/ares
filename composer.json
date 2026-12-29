@@ -24,7 +24,6 @@
   "require": {
     "php": ">=8.2",
     "ext-curl": "*",
-    "ext-json": "*",
     "ext-simplexml": "*",
     "nette/utils": "^2.0 || ^3.0 || ^4.0",
     "psr/http-client": "^1.0",
