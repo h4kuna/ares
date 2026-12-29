@@ -1,0 +1,24 @@
+#!/usr/bin/env php
+<?php declare(strict_types=1);
+
+use h4kuna\Ares;
+
+require __DIR__ . '/../vendor/autoload.php';
+
+// all numbers are sent to ARES in one request, the second request verifies them in ADIS
+$numbers = array_slice($argv, 1);
+if ($numbers === []) {
+	$numbers = ['27082440', '87744473'];
+}
+
+$ares = (new Ares\AresFactory())->create();
+try {
+	foreach ($ares->loadBasicMulti($numbers) as $data) {
+		/* @var $data Ares\Ares\Core\Data */
+		$data->original = null;
+		dump($data);
+	}
+} catch (Ares\Exception\ResultException | Ares\Exception\ServerResponseException $e) {
+	// rejected input, no response from server, HTTP error or broken json
+	dumpe($e->getMessage());
+}

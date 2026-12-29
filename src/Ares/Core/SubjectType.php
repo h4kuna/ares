@@ -12,4 +12,12 @@ final class SubjectType
 	public const OSVC = 101;
 	public const OS = 706; // obchodní společnost
 
+	public static function isPerson(int $legalForm): bool
+	{
+		return match ($legalForm) {
+			self::OSVC, 105, 107, 424, 425 => true,
+			default => false,
+		};
+	}
+
 }

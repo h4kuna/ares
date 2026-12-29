@@ -6,7 +6,7 @@
 
 Part of the [h4kuna PHP libraries](https://github.com/h4kuna/library), see the overview of all packages.
 
-More information about versions is in [changelog](changelog.md).
+More information about versions, including the upgrade guide to v4, is in [changelog](changelog.md).
 
 ## Support development by QR code
 
@@ -19,7 +19,7 @@ Thank you :)
 
 ## Installation to project
 
-Requires PHP 8.0 or newer. The best way to install h4kuna/ares is using Composer:
+Requires PHP 8.2 or newer. The best way to install h4kuna/ares is using Composer:
 
 ```sh
 composer require h4kuna/ares
@@ -29,6 +29,10 @@ composer require guzzlehttp/guzzle
 ```
 
 Without Guzzle, pass your own PSR-18 client and PSR-17 factories to the `AresFactory` constructor.
+
+The default Guzzle client has a timeout of 5 seconds for the connection and 15 seconds for the whole request. Change it by `AresFactory::$connectTimeout` and `AresFactory::$timeout` before you create the client. Your own client keeps its settings.
+
+> **Recommendation:** use [strictphp/http-clients](https://github.com/strictphp/http-clients) as middleware for the HTTP communication. It wraps any PSR-18 client and adds for example retries, response cache, delay between requests, circuit breaker or logging by events, configured for each host. Pass the resulting client to the constructor: `new AresFactory($client)`.
 
 The library downloads information about a subject by its identification number (IČO).
 
@@ -46,19 +50,19 @@ try {
     /* @var $response Ares\Ares\Core\Data */
     var_dump($response);
 } catch (Ares\Exception\IdentificationNumberNotFoundException $e) {
-    // the identification number does not exist, log it or ignore it
+    // the identification number does not exist or has a wrong format, log it or ignore it
 } catch (Ares\Exception\AdisResponseException $e) {
     // validation by ADIS failed, but ARES returned the data
     /* @var $response Ares\Ares\Core\Data */
     $response = $e->data;
-    $response->adis === null; // true
+    var_dump($response->adis); // null
     var_dump($e->getMessage());
 } catch (Ares\Exception\ServerResponseException $e) {
-    // no response from server or broken json
+    // no response from server, HTTP error (429, 500, ...) or broken json, it says nothing about the subject
 }
 ```
 
-Load data by many identification numbers. The ARES service accepts at most 100 items per request, the library splits the input into chunks and removes duplicates. The result is a `Generator` that keeps the keys of the input array and contains only the subjects that exist.
+Load data by many identification numbers. The ARES service accepts at most 100 items per request, the library splits the input into chunks and removes duplicates. The result is a `Generator` that keeps the keys of the input array and contains only the subjects that exist. If ADIS fails, no exception is thrown and the property `adis` is `null`.
 
 ```php
 use h4kuna\Ares;
@@ -70,7 +74,7 @@ try {
         var_dump($name, $r->company);
     }
 } catch (Ares\Exception\ResultException | Ares\Exception\ServerResponseException $e) {
-    // error response, no response from server or broken json
+    // rejected input, no response from server, HTTP error or broken json
 }
 ```
 
@@ -80,7 +84,7 @@ Choose an endpoint from the class [Sources](./src/Ares/Sources.php).
 - `SERVICE_*` - other available endpoints
 - `CORE` - the main endpoint, used by the method `$ares->loadBasic()`
 - `DIAL` - code lists (dials), for example `PravniForma`
-- `SER_NO_*` - not supported
+- `SER_NO_*` - no endpoint, only keys of `Data::$sources`
 
 Runnable examples are in [bin](./bin).
 
@@ -110,6 +114,22 @@ foreach ($result as $item) {
 }
 ```
 
+## ADIS
+
+`loadBasic()` and `loadBasicMulti()` verify the VAT status by ADIS on their own. To ask ADIS directly, use the API client. It provides an endpoint for each service: `ares()`, `adis()`, `dataBox()` and `vies()`.
+
+```php
+use h4kuna\Ares;
+
+/** @var Ares\Ares $ares */
+try {
+    $subject = $ares->apiClient->adis()->statusBusinessSubject('CZ27082440');
+    var_dump($subject->isVatPayer, $subject->reliable);
+} catch (Ares\Exception\ServerResponseException $e) {
+    // no response from server, HTTP error or ADIS did not return the subject
+}
+```
+
 ## Data Box (datová schránka)
 
 [Manual](https://www.mojedatovaschranka.cz/sds/p/download/sds_webove_sluzby.pdf#view=Fit)
@@ -118,18 +138,18 @@ foreach ($result as $item) {
 use h4kuna\Ares;
 /** @var Ares\Ares $ares */
 try {
-    // returns a list of data boxes of the subject
-    foreach ($ares->loadDataBox('87744473') as $dataBox) {
+    // returns a list of data boxes of the subject, empty when there is none
+    foreach ($ares->loadDataBox('27082440') as $dataBox) {
         var_dump($dataBox->ISDS);
     }
 } catch (Ares\Exception\ResultException | Ares\Exception\ServerResponseException $e) {
-    // catch error
+    // rejected input, no response from server, HTTP error or broken xml
 }
 ```
 
 ## VIES
 
-Supports the [basic VAT number check](https://ec.europa.eu/taxation_customs/vies/). The VAT number must start with the country code, or pass an instance of `Ares\Vies\ViesEntity`.
+Supports the [basic VAT number check](https://ec.europa.eu/taxation_customs/vies/). The VAT number must start with the country code, otherwise `Ares\Exception\LogicException` is thrown. For more parameters pass an instance of `Ares\Vies\ViesEntity`.
 
 ```php
 use h4kuna\Ares;

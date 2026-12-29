@@ -2,10 +2,8 @@
 
 namespace h4kuna\Ares\Tests;
 
-use Composer\InstalledVersions;
 use Exception;
 use Nette\Utils\Json;
-use ReflectionClass;
 use Tester\Assert;
 use function file_get_contents;
 use function file_put_contents;
@@ -42,29 +40,17 @@ trait UseStoredFile
 		string $extension,
 	): string
 	{
-		$jsonReflection = new ReflectionClass(Json::class);
-		$isOld = $jsonReflection->getMethod('encode')->getParameters()[1]->name === 'options';
-
 		if (is_string($content)) {
 			if ($extension === 'json') {
-				return self::jsonToString(Json::decode($content), $isOld);
+				return Json::encode(Json::decode($content), Json::PRETTY);
 			}
 			return $content;
 		}
 
 		return match ($extension) {
-			'json' => self::jsonToString($content, $isOld),
+			'json' => Json::encode($content, Json::PRETTY),
 			default => throw new Exception('not implemented'),
 		};
-	}
-
-	private static function jsonToString(
-		mixed $content,
-		bool $isOld,
-	): string
-	{
-		$param = InstalledVersions::getVersion('nette/utils') < '4.0.0.0' ? Json::PRETTY : true;
-		return $isOld ? strtr(Json::encode($content, $param), ['\\/' => '/']) : Json::encode($content, true);
 	}
 
 }

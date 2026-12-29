@@ -7,10 +7,13 @@ use DateTimeInterface;
 use DateTimeZone;
 use h4kuna\Ares\Exception\LogicException;
 use function get_debug_type;
+use function htmlspecialchars;
 use function is_string;
 use function sprintf;
 use function str_replace;
 use function trim;
+use const ENT_QUOTES;
+use const ENT_XML1;
 
 final class Strings
 {
@@ -27,6 +30,11 @@ final class Strings
 		}
 
 		return $string;
+	}
+
+	public static function escapeXml(string $string): string
+	{
+		return htmlspecialchars($string, ENT_XML1 | ENT_QUOTES);
 	}
 
 	public static function replaceSpace(string $string): string
@@ -47,7 +55,7 @@ final class Strings
 
 	public static function exportDate(DateTimeInterface $date): string
 	{
-		return $date->format($date::RFC3339);
+		return $date->format(DateTimeInterface::RFC3339);
 	}
 
 	public static function fromMixed(mixed $value): ?string

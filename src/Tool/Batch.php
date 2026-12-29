@@ -5,6 +5,8 @@ namespace h4kuna\Ares\Tool;
 use Closure;
 use function array_chunk;
 use function array_keys;
+use function array_map;
+use function strval;
 
 final class Batch
 {
@@ -33,7 +35,7 @@ final class Batch
 	/**
 	 * @param array<string, array<NAME>> $list
 	 * @param int<1, max> $batch
-	 * @return array<array<string>>
+	 * @return list<non-empty-list<string>>
 	 *
 	 * @template NAME
 	 */
@@ -42,7 +44,7 @@ final class Batch
 		int $batch,
 	): array
 	{
-		return array_chunk(array_keys($list), $batch);
+		return array_chunk(array_map(strval(...), array_keys($list)), $batch); // PHP casts numeric keys to int
 	}
 
 }

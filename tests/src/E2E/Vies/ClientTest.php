@@ -8,6 +8,7 @@ use Closure;
 use h4kuna\Ares\AresFactory;
 use h4kuna\Ares\Exception\ServerResponseException;
 use h4kuna\Ares\Vies\ViesEntity;
+use stdClass;
 use Tester\Assert;
 use Tester\Environment;
 use Tester\TestCase;
@@ -88,8 +89,8 @@ final class ClientTest extends TestCase
 	public function testStatus(): void
 	{
 		$aresFactory = (new AresFactory())->create();
-		$status = $aresFactory->viesContentProvider->status();
-		assert(isset($status->vow->available));
+		$status = $aresFactory->apiClient->vies()->status();
+		assert($status->vow instanceof stdClass);
 		Assert::true($status->vow->available);
 	}
 

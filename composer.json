@@ -14,10 +14,7 @@
   "autoload": {
     "psr-4": {
       "h4kuna\\Ares\\": "src/"
-    },
-    "files": [
-      "src/aliases.php"
-    ]
+    }
   },
   "autoload-dev": {
     "psr-4": {
@@ -25,11 +22,11 @@
     }
   },
   "require": {
-    "php": ">=8.0",
+    "php": ">=8.2",
     "ext-curl": "*",
-    "ext-json": "*",
     "ext-simplexml": "*",
-    "nette/utils": "^2.0 || ^3.0 || ^4.0",
+    "nette/utils": "^3.2.11 || ^4.0.12",
+    "psr/http-client": "^1.0",
     "psr/http-factory": "^1.0",
     "psr/http-message": "^1.0.1 || ^2.0"
   },
@@ -39,7 +36,11 @@
     "phpstan/phpstan": "^2.1",
     "phpstan/phpstan-strict-rules": "^2.0",
     "shipmonk/coding-standard": "^0.2",
+    "strictphp/http-clients": "^1.0.1",
     "tracy/tracy": "^2.9"
+  },
+  "conflict": {
+    "guzzlehttp/psr7": "<2.0"
   },
   "config": {
     "sort-packages": true,
