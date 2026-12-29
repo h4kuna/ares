@@ -86,6 +86,7 @@ h4kuna\Ares\Api\Ares\AresUrl::$baseUrl = 'https://example.com/rest';
 
 **Ostatní**
 
+- Výchozí Guzzle klient má timeout 5 sekund na spojení a 15 sekund na celý požadavek, dříve neměl žádný. Po vypršení přijde `ServerResponseException`. Hodnoty změníš přes `AresFactory::$connectTimeout` a `AresFactory::$timeout` před vytvořením klienta. Vlastního klienta předaného do konstruktoru se to netýká.
 - `(string) $data` neescapuje diakritiku a lomítka (`Nette\Utils\Json`), po dekódování je obsah stejný. Neplatné UTF-8 vyhodí `Nette\Utils\JsonException`, dříve vrátilo prázdný řetězec. `json_encode($data)` se nezměnil.
 - `searchEndpoint()` s parametry, které nejde převést do JSON, vyhodí `Exception\LogicException` místo `Nette\Utils\JsonException`.
 - Když ARES nepošle žádnou adresu, jsou její vlastnosti v `Data` `null` a jsou i v `toArray()` a JSON. Dříve zůstaly neinicializované a jejich čtení skončilo chybou.

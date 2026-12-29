@@ -30,6 +30,8 @@ composer require guzzlehttp/guzzle
 
 Without Guzzle, pass your own PSR-18 client and PSR-17 factories to the `AresFactory` constructor.
 
+The default Guzzle client has a timeout of 5 seconds for the connection and 15 seconds for the whole request. Change it by `AresFactory::$connectTimeout` and `AresFactory::$timeout` before you create the client. Your own client keeps its settings.
+
 > **Recommendation:** use [strictphp/http-clients](https://github.com/strictphp/http-clients) as middleware for the HTTP communication. It wraps any PSR-18 client and adds for example retries, response cache, delay between requests, circuit breaker or logging by events, configured for each host. Pass the resulting client to the constructor: `new AresFactory($client)`.
 
 The library downloads information about a subject by its identification number (IČO).

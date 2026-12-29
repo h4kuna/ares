@@ -19,6 +19,10 @@ use function class_exists;
 class AresFactory
 {
 
+	public static float $timeout = 15.0; // seconds, for the built-in Guzzle client only
+
+	public static float $connectTimeout = 5.0;
+
 	public function __construct(
 		private ?ClientInterface $client = null,
 		private ?StreamFactoryInterface $streamFactory = null,
@@ -57,7 +61,10 @@ class AresFactory
 
 		self::checkGuzzle(GuzzleClient::class);
 
-		return $this->client = new GuzzleClient();
+		return $this->client = new GuzzleClient([
+			'timeout' => self::$timeout,
+			'connect_timeout' => self::$connectTimeout,
+		]);
 	}
 
 	public function getStreamFactory(): StreamFactoryInterface
