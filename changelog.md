@@ -15,7 +15,7 @@ Na svém místě zůstaly i třídy `Ares\Core\Data`, `Ares\Core\SubjectType`, `
 
 ## Postup
 
-1. Zkontroluj požadavky: PHP 8.2+, a pokud používáš Guzzle, tak `guzzlehttp/psr7` 2.0+.
+1. Zkontroluj požadavky: PHP 8.2+, `nette/utils` 3.2.11+ nebo 4.0.12+ (starší verze mají [bezpečnostní chybu](https://github.com/nette/utils/security/advisories/GHSA-hccp-p4jh-xqp3)), a pokud používáš Guzzle, tak `guzzlehttp/psr7` 2.0+.
 2. Aktualizuj balíček:
    ```sh
    composer require h4kuna/ares:^4.0
