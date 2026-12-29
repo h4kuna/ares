@@ -16,8 +16,8 @@ final class ServerResponseException extends RuntimeException
 		?Throwable $previous = null,
 	)
 	{
-		$this->code = $code;
 		parent::__construct($message, $previous);
+		$this->code = $code; // the parent sets the code of the previous exception
 	}
 
 	public static function brokenXml(): self
