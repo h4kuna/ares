@@ -7,10 +7,10 @@ use h4kuna\Ares\Adis\StatusBusinessSubjects\Subject;
 use h4kuna\Ares\Ares\Sources;
 use h4kuna\Ares\Tool\Strings;
 use JsonSerializable;
+use Nette\Utils\Json;
 use stdClass;
 use Stringable;
 use function get_object_vars;
-use function json_encode;
 
 /**
  * @phpstan-type DataType array<string, mixed>
@@ -111,7 +111,7 @@ class Data implements JsonSerializable, Stringable
 
 	public function __toString(): string
 	{
-		return (string) json_encode($this);
+		return Json::encode($this);
 	}
 
 	/**
