@@ -6,7 +6,7 @@
 
 Part of the [h4kuna PHP libraries](https://github.com/h4kuna/library), see the overview of all packages.
 
-More information about versions is in [changelog](changelog.md).
+More information about versions, including the upgrade guide to v4, is in [changelog](changelog.md).
 
 ## Support development by QR code
 
@@ -19,7 +19,7 @@ Thank you :)
 
 ## Installation to project
 
-Requires PHP 8.0 or newer. The best way to install h4kuna/ares is using Composer:
+Requires PHP 8.2 or newer. The best way to install h4kuna/ares is using Composer:
 
 ```sh
 composer require h4kuna/ares
@@ -54,7 +54,7 @@ try {
     $response->adis === null; // true
     var_dump($e->getMessage());
 } catch (Ares\Exception\ServerResponseException $e) {
-    // no response from server or broken json
+    // no response from server, HTTP error (429, 500, ...) or broken json, it says nothing about the subject
 }
 ```
 
@@ -108,6 +108,18 @@ $result = $ares->getAresClient()->searchEndpoint(Ares\Ares\Sources::DIAL, [
 foreach ($result as $item) {
 	var_dump($item);
 }
+```
+
+## ADIS
+
+`loadBasic()` and `loadBasicMulti()` verify the VAT status by ADIS on their own. To ask ADIS directly, use the API client. It provides an endpoint for each service: `ares()`, `adis()`, `dataBox()` and `vies()`.
+
+```php
+use h4kuna\Ares;
+
+/** @var Ares\Ares $ares */
+$subject = $ares->apiClient->adis()->statusBusinessSubject('CZ27082440');
+var_dump($subject->isVatPayer, $subject->reliable);
 ```
 
 ## Data Box (datová schránka)
