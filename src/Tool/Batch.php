@@ -17,6 +17,8 @@ final class Batch
 	 * @return array<string, array<(int&NAME)|(NAME&string)>>
 	 *
 	 * @template NAME
+	 *
+	 * @param-immediately-invoked-callable $callback
 	 */
 	public static function checkDuplicities(
 		array $list,

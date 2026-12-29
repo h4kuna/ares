@@ -127,6 +127,8 @@ try {
     var_dump($subject->isVatPayer, $subject->reliable);
 } catch (Ares\Exception\ServerResponseException $e) {
     // no response from server, HTTP error or ADIS did not return the subject
+} catch (Ares\Exception\ResultException $e) {
+    // the number has a wrong format
 }
 ```
 

@@ -70,6 +70,8 @@ final readonly class SubjectLoader
 		if ($data->tin !== null) {
 			try {
 				$adis = $this->adisEndpoint->statusBusinessSubject($data->tin);
+			} catch (ResultException $e) { // ARES returned an invalid number
+				throw AdisResponseException::fromServerException($data, ServerResponseException::fromException($e));
 			} catch (ServerResponseException $e) {
 				throw AdisResponseException::fromServerException($data, $e);
 			}
@@ -122,7 +124,7 @@ final readonly class SubjectLoader
 
 		try {
 			$statuses = iterator_to_array($this->adisEndpoint->statusBusinessSubjects($tin));
-		} catch (ServerResponseException $e) {
+		} catch (ResultException | ServerResponseException $e) {
 			return;
 		}
 

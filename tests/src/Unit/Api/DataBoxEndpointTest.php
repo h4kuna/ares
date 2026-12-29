@@ -56,15 +56,15 @@ final class DataBoxEndpointTest extends TestCase
 		Assert::same($expected, $actual);
 	}
 
-	public function testInputIsEscaped(): void
+	public function testInputIsNormalized(): void
 	{
 		$ares = (new AresFactory(new MockClient(static function (RequestInterface $request): Response {
-			Assert::contains('<Ico>1&lt;/Ico&gt;&amp;</Ico>', (string) $request->getBody());
+			Assert::contains('<Ico>00000001</Ico>', (string) $request->getBody());
 
 			return new Response(200, [], '<R><Osoba><ISDS>a</ISDS></Osoba></R>');
 		})))->create();
 
-		Assert::count(1, $ares->loadDataBox('1</Ico>&'));
+		Assert::count(1, $ares->loadDataBox('1'));
 	}
 
 	/**

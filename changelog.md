@@ -91,7 +91,9 @@ h4kuna\Ares\Api\Ares\AresUrl::$baseUrl = 'https://example.com/rest';
 - `searchEndpoint()` s parametry, které nejde převést do JSON, vyhodí `Exception\LogicException` místo `Nette\Utils\JsonException`.
 - Když ARES nepošle žádnou adresu, jsou její vlastnosti v `Data` `null` a jsou i v `toArray()` a JSON. Dříve zůstaly neinicializované a jejich čtení skončilo chybou.
 - `ServerResponseException::getCode()` vrací zadaný kód i tehdy, když má výjimka předchozí výjimku. Dříve ho přepsal kód předchozí výjimky.
-- Hodnoty vkládané do XML (IČO, DIČ) se escapují.
+- Formát IČO a DIČ se kontroluje ještě před odesláním požadavku, mezery na začátku a na konci se odstraní. IČO musí mít 1 až 8 číslic, DIČ kód země a 1 až 18 písmen nebo číslic (samotné číslice dostanou `CZ`). Neplatné IČO vyhodí `IdentificationNumberNotFoundException` z `loadBasic()` a `useEndpoint()`, jinde `ResultException`. Neplatné DIČ vyhodí `ResultException`, dříve ho ADIS vrátil jako neexistující subjekt.
+- `loadBasicMulti()` zkontroluje všechna IČO předem. Jedno neplatné zastaví celé načítání dřív, než vrátí první subjekt.
+- `loadDataBox()` doplní IČO nulami na 8 číslic jako ostatní metody.
 - Neplatné datum v odpovědi ARES vyhodí `ServerResponseException`, dříve výjimku přímo z PHP.
 
 ## Přejmenování

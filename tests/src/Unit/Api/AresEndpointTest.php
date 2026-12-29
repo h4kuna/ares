@@ -143,7 +143,7 @@ final class AresEndpointTest extends TestCase
 	{
 		$ares = (new AresFactory(new MockClient(new Response(400, [], '{"kod":"CHYBA_VSTUPU","popis":"Nic"}'))))->create();
 
-		Assert::exception(static fn () => $ares->loadBasic('abc'), IdentificationNumberNotFoundException::class);
+		Assert::exception(static fn () => $ares->loadBasic('00000000'), IdentificationNumberNotFoundException::class);
 	}
 
 	public function testClientExceptionIsWrapped(): void

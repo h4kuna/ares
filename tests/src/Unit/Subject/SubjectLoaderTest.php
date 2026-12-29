@@ -60,6 +60,18 @@ final class SubjectLoaderTest extends TestCase
 		Assert::same('00000001', $e->data->in);
 	}
 
+	public function testInvalidTinFromAresIsAdisFailure(): void
+	{
+		$subject = '{"ico":"00000001","dic":"CZ<1>"}';
+		$ares = (new AresFactory(new MockClient([
+			new Response(200, [], $subject),
+			new Response(200, [], "{\"ekonomickeSubjekty\":[$subject]}"),
+		])))->create();
+
+		Assert::exception(static fn () => $ares->loadBasic('1'), AdisResponseException::class);
+		Assert::null(iterator_to_array($ares->loadBasicMulti(['a' => '1']))['a']->adis);
+	}
+
 	public function testInvalidDateFromAres(): void
 	{
 		$ares = (new AresFactory(new MockClient(new Response(200, [], '{"ico":"00000001","datumVzniku":"foo"}'))))->create();
