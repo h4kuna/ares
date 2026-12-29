@@ -30,6 +30,8 @@ composer require guzzlehttp/guzzle
 
 Without Guzzle, pass your own PSR-18 client and PSR-17 factories to the `AresFactory` constructor.
 
+> **Recommendation:** use [strictphp/http-clients](https://github.com/strictphp/http-clients) as middleware for the HTTP communication. It wraps any PSR-18 client and adds for example retries, response cache, delay between requests, circuit breaker or logging by events, configured for each host. Pass the resulting client to the constructor: `new AresFactory($client)`.
+
 The library downloads information about a subject by its identification number (IČO).
 
 ## ARES
