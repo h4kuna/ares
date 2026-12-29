@@ -43,7 +43,7 @@ final class NormalizeTest extends TestCase
 
 		Assert::exception(static fn () => IdentificationNumber::normalize($in), ResultException::class);
 		Assert::exception(static fn () => $ares->loadBasic($in), IdentificationNumberNotFoundException::class);
-		Assert::exception(static fn () => iterator_to_array($ares->loadBasicMulti(['27082440', $in])), ResultException::class);
+		Assert::same([], iterator_to_array($ares->loadBasicMulti([$in])));
 		Assert::exception(static fn () => $ares->loadDataBox($in), ResultException::class);
 	}
 
@@ -71,6 +71,7 @@ final class NormalizeTest extends TestCase
 
 		Assert::exception(static fn () => TaxIdentificationNumber::normalize($tin), ResultException::class);
 		Assert::exception(static fn () => $adis->statusBusinessSubject($tin), ResultException::class);
+		Assert::same([], iterator_to_array($adis->statusBusinessSubjects(['a' => $tin])));
 	}
 
 }

@@ -30,6 +30,8 @@ class Ares
 	}
 
 	/**
+	 * Invalid and non-existent numbers are skipped.
+	 *
 	 * @param array<KeyName, string|int> $identificationNumbers
 	 * @return Generator<(int&KeyName)|(KeyName&string), Data>
 	 *

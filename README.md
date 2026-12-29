@@ -62,7 +62,7 @@ try {
 }
 ```
 
-Load data by many identification numbers. The ARES service accepts at most 100 items per request, the library splits the input into chunks and removes duplicates. The result is a `Generator` that keeps the keys of the input array and contains only the subjects that exist. If ADIS fails, no exception is thrown and the property `adis` is `null`.
+Load data by many identification numbers. The ARES service accepts at most 100 items per request, the library splits the input into chunks and removes duplicates. The result is a `Generator` that keeps the keys of the input array and contains only the subjects that exist, numbers in a wrong format are skipped. If ADIS fails, no exception is thrown and the property `adis` is `null`.
 
 ```php
 use h4kuna\Ares;

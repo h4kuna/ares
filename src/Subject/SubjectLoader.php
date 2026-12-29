@@ -35,6 +35,8 @@ final readonly class SubjectLoader
 	}
 
 	/**
+	 * Invalid and non-existent numbers are skipped.
+	 *
 	 * @param array<KeyName, string|int> $identificationNumbers
 	 * @return Generator<(int&KeyName)|(KeyName&string), Data>
 	 *
@@ -124,7 +126,7 @@ final readonly class SubjectLoader
 
 		try {
 			$statuses = iterator_to_array($this->adisEndpoint->statusBusinessSubjects($tin));
-		} catch (ResultException | ServerResponseException $e) {
+		} catch (ServerResponseException $e) {
 			return;
 		}
 

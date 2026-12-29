@@ -31,7 +31,8 @@ final class AdisEndpoint extends HttpApiEndpoint
 	 */
 	public function statusBusinessSubject(string $tin): Subject
 	{
-		foreach ($this->statusBusinessSubjects([$tin => $tin]) as $subject) {
+		$number = TaxIdentificationNumber::normalize($tin);
+		foreach ($this->statusBusinessSubjects([$number => $number]) as $subject) {
 			return $subject;
 		}
 
@@ -39,10 +40,11 @@ final class AdisEndpoint extends HttpApiEndpoint
 	}
 
 	/**
+	 * Invalid numbers are skipped.
+	 *
 	 * @param array<string, string> $tin
 	 * @return Generator<string, Subject>
 	 *
-	 * @throws ResultException
 	 * @throws ServerResponseException
 	 */
 	public function statusBusinessSubjects(array $tin): Generator
