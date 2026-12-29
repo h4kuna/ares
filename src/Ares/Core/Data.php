@@ -137,6 +137,7 @@ class Data implements JsonSerializable, Stringable
 	 */
 	public function toArray(): array
 	{
+		/** @var DataType $data */
 		$data = get_object_vars($this);
 		unset($data['original'], $data['adis']);
 

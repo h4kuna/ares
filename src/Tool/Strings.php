@@ -55,7 +55,7 @@ final class Strings
 
 	public static function exportDate(DateTimeInterface $date): string
 	{
-		return $date->format($date::RFC3339);
+		return $date->format(DateTimeInterface::RFC3339);
 	}
 
 	public static function fromMixed(mixed $value): ?string
