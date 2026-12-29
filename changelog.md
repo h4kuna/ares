@@ -81,6 +81,7 @@ h4kuna\Ares\Api\Ares\AresUrl::$baseUrl = 'https://example.com/rest';
 
 **Datové schránky**
 
+- `loadDataBox()` vrátí prázdné pole, když subjekt nemá datovou schránku. Dříve vyhodil `ServerResponseException` se zprávou „No content“. Pokud jsi podle výjimky poznal chybějící schránku, porovnej výsledek s `[]`.
 - Odpověď s jiným stavovým kódem než 200 vyhodí vždy `ServerResponseException`. `ResultException` zůstává pro chyby, které služba posílá se stavem 200, například neplatné IČO.
 
 **Ostatní**

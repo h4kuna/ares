@@ -134,12 +134,12 @@ try {
 use h4kuna\Ares;
 /** @var Ares\Ares $ares */
 try {
-    // returns a list of data boxes of the subject
+    // returns a list of data boxes of the subject, empty when there is none
     foreach ($ares->loadDataBox('27082440') as $dataBox) {
         var_dump($dataBox->ISDS);
     }
 } catch (Ares\Exception\ResultException | Ares\Exception\ServerResponseException $e) {
-    // rejected input, no response from server, HTTP error or the subject has no data box
+    // rejected input, no response from server, HTTP error or broken xml
 }
 ```
 

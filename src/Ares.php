@@ -54,7 +54,7 @@ class Ares
 	}
 
 	/**
-	 * @return list<stdClass>
+	 * @return list<stdClass> empty when the subject has no data box
 	 *
 	 * @throws ResultException
 	 * @throws ServerResponseException

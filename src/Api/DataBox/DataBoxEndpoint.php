@@ -23,7 +23,7 @@ final class DataBoxEndpoint extends HttpApiEndpoint
 	public static string $url = 'https://www.mojedatovaschranka.cz/sds/ws/call';
 
 	/**
-	 * @return list<stdClass>
+	 * @return list<stdClass> empty when the subject has no data box
 	 *
 	 * @throws ResultException
 	 * @throws ServerResponseException
@@ -41,6 +41,9 @@ final class DataBoxEndpoint extends HttpApiEndpoint
 		}
 
 		$data = $this->hydrate($response, stdClass::class);
+		if ((array) $data === []) {
+			return [];
+		}
 
 		// phpcs:disable Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps
 		if (isset($data->Message)) { // errors are sent with status 200
@@ -48,7 +51,7 @@ final class DataBoxEndpoint extends HttpApiEndpoint
 		}
 
 		if (isset($data->Osoba) === false) {
-			throw ServerResponseException::badResponse('No content');
+			throw ServerResponseException::badResponse('Unexpected content of the data box response.');
 		}
 
 		/** @var stdClass|list<stdClass> $persons */

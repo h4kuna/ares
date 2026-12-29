@@ -26,6 +26,7 @@ final class DataBoxEndpointTest extends TestCase
 	protected function provideLoad(): array
 	{
 		return [
+			['<GetInfoResponse xmlns="http://seznam.gov.cz/ovm/ws/v1"/>', []],
 			['<R><Osoba><ISDS>a</ISDS></Osoba></R>', ['a']],
 			['<R><Osoba><ISDS>a</ISDS></Osoba><Osoba><ISDS>b</ISDS></Osoba></R>', ['a', 'b']],
 		];
@@ -73,7 +74,7 @@ final class DataBoxEndpointTest extends TestCase
 	{
 		return [
 			[200, '<R><Message>IC is invalid</Message></R>', ResultException::class, 'IC is invalid'],
-			[200, '<R/>', ServerResponseException::class, 'No content'],
+			[200, '<R><Unknown>a</Unknown></R>', ServerResponseException::class, 'Unexpected content of the data box response.'],
 			[503, '<R/>', ServerResponseException::class, 'Data box service responded with HTTP status 503.'],
 		];
 	}
