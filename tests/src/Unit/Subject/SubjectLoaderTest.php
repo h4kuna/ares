@@ -77,6 +77,17 @@ final class SubjectLoaderTest extends TestCase
 		Assert::null($result['b']->adis);
 	}
 
+	public function testLoadMultiSendsIdentificationNumbersAsStrings(): void
+	{
+		$ares = (new AresFactory(new MockClient(static function (RequestInterface $request): Response {
+			Assert::same('{"ico":["27082440","00000001"],"pocet":100}', (string) $request->getBody());
+
+			return new Response(200, [], '{"ekonomickeSubjekty":[{"ico":"27082440"}]}');
+		})))->create();
+
+		Assert::count(1, iterator_to_array($ares->loadBasicMulti(['27082440', 1])));
+	}
+
 	public function testLoadMultiIgnoresAdisFailure(): void
 	{
 		$ares = (new AresFactory(new MockClient([
